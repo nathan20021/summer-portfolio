@@ -3,6 +3,12 @@ import Link from "next/link";
 import { BlogMetaData } from "../../interfaces/index";
 import Image from "next/image";
 
+// useLayoutEffect warns during SSR; use useEffect on the server instead.
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
+const DEFAULT_COVER_RATIO = 740 / 375;
+
 type BlogCardProps = {
   metaData: BlogMetaData;
   index: number;
@@ -17,6 +23,32 @@ const BlogCard = ({
   filterMetaData,
   currentFilterId,
 }: BlogCardProps) => {
+  const imageBoxRef = React.useRef<HTMLAnchorElement>(null);
+  const [coverRatio, setCoverRatio] = React.useState(DEFAULT_COVER_RATIO);
+
+  // On wide screens the text sets the card's height and the cover is shown
+  // whole at that height, so the cover's width must follow its own aspect
+  // ratio. Changing the width re-wraps the text, so repeat until it settles.
+  useIsomorphicLayoutEffect(() => {
+    const box = imageBoxRef.current;
+    if (!box) return;
+    const wide = window.matchMedia("(min-width: 640px)");
+    const fit = () => {
+      if (!wide.matches) {
+        box.style.width = "";
+        return;
+      }
+      for (let i = 0; i < 6; i++) {
+        const target = Math.round(box.offsetHeight * coverRatio);
+        if (Math.abs(target - box.offsetWidth) <= 1) break;
+        box.style.width = `${target}px`;
+      }
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [coverRatio, metaData]);
+
   return (
     <div
       id="blog-container-box"
@@ -27,15 +59,22 @@ const BlogCard = ({
       <Link
         href={`/blogs/${metaData.file_name}`}
         id="image-container"
-        className="relative block w-full sm:w-2/5 shrink-0 sm:self-stretch overflow-hidden"
+        ref={imageBoxRef}
+        className="relative block w-full sm:w-[30%] sm:max-w-[45%] shrink-0 sm:self-stretch overflow-hidden"
       >
         <Image
+          onLoad={(e) => {
+            const img = e.currentTarget;
+            if (img.naturalWidth && img.naturalHeight) {
+              setCoverRatio(img.naturalWidth / img.naturalHeight);
+            }
+          }}
           onError={(e) => (e.currentTarget.src = "/gradient.png")}
           alt={`Cover Image ${index} : ${metaData.title} `}
           src={metaData.cover || "/gradient.png"}
           width={740}
           height={375}
-          className="w-full h-auto sm:absolute sm:inset-0 sm:h-full object-cover"
+          className="w-full h-auto sm:absolute sm:inset-0 sm:h-full object-contain"
         />
       </Link>
       <div
