@@ -55,6 +55,8 @@ a {
   top: calc(50% - 20px);
   position: absolute;
   background: #ffffff;
+  /* react-icons >=4.12 Grommet icons stroke with currentColor (was hardcoded #000) */
+  color: #000000;
   border-radius: 30px;
   width: 30px;
   height: 30px;

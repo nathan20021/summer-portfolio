@@ -24,19 +24,19 @@ const BlogCard = ({
       className="group my-5 w-[28%] sm:w-[90%] min-w-[300px] max-w-[351px] sm:max-w-none h-[40vh] min-h-[500px] sm:min-h-max sm:h-auto rounded-md bg-[#222222] overflow-hidden
                   flex flex-col sm:flex-row justify-start items-center ease-out duration-500 peer hover:bg-[#262626]"
     >
-      <Link href={`/blogs/${metaData.file_name}`} key={index}>
-        <a
-          id="image-container"
-          className="w-full sm:w-2/5 relative flex items-center"
-        >
-          <Image
-            onError={(e) => (e.currentTarget.src = "/gradient.png")}
-            alt={`Cover Image ${index} : ${metaData.title} `}
-            src={metaData.cover || "/gradient.png"}
-            width={740}
-            height={375}
-          />
-        </a>
+      <Link
+        href={`/blogs/${metaData.file_name}`}
+        id="image-container"
+        className="block w-full sm:w-2/5 shrink-0 sm:self-stretch overflow-hidden"
+      >
+        <Image
+          onError={(e) => (e.currentTarget.src = "/gradient.png")}
+          alt={`Cover Image ${index} : ${metaData.title} `}
+          src={metaData.cover || "/gradient.png"}
+          width={740}
+          height={375}
+          className="w-full h-auto sm:h-full object-cover"
+        />
       </Link>
       <div
         id="text-container"
@@ -50,9 +50,7 @@ const BlogCard = ({
             className="font-bold text-lg text-[#4bd8ed] hover:text-[#51e8ff] mb-0 sm:mb-2 
             hover:underline-offset-2 hover:underline group-hover:underline-offset-2 group-hover:underline"
           >
-            <Link href={`/blogs/${metaData.file_name}`}>
-              <a>{metaData.title}</a>
-            </Link>
+            <Link href={`/blogs/${metaData.file_name}`}>{metaData.title}</Link>
           </h1>
 
           <p className="text-base sm:text-sm sm:text-[#c9c9c9] text-white">
