@@ -27,7 +27,7 @@ const BlogCard = ({
       <Link
         href={`/blogs/${metaData.file_name}`}
         id="image-container"
-        className="block w-full sm:w-2/5 shrink-0 sm:self-stretch overflow-hidden"
+        className="relative block w-full sm:w-2/5 shrink-0 sm:self-stretch overflow-hidden"
       >
         <Image
           onError={(e) => (e.currentTarget.src = "/gradient.png")}
@@ -35,7 +35,7 @@ const BlogCard = ({
           src={metaData.cover || "/gradient.png"}
           width={740}
           height={375}
-          className="w-full h-auto sm:h-full object-cover"
+          className="w-full h-auto sm:absolute sm:inset-0 sm:h-full object-cover"
         />
       </Link>
       <div
